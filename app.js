@@ -1413,11 +1413,10 @@
 		var egg67Open = _egg67Open[0];
 		var setEgg67Open = _egg67Open[1];
 
-		var _egg67Shown = useState(false);
-		var egg67Shown = _egg67Shown[0];
-		var setEgg67Shown = _egg67Shown[1];
-
 		var nextIdRef = useRef(1);
+		var poppedCountRef = useRef(0);
+		var egg67ShownRef = useRef(false);
+		var poppedIdsRef = useRef({});
 		var timersRef = useRef([]);
 		var intervalRef = useRef(null);
 
@@ -1450,12 +1449,12 @@
 					var kind = id % 3 === 0 ? "bubble" : "balloon";
 					var color = BALLOON_PALETTE[id % BALLOON_PALETTE.length];
 					var motif = BALLOON_MOTIFS[id % BALLOON_MOTIFS.length];
-					var leftPct = 5 + ((id * 17) % 86);
-					var durationSec = 5.4 + (id % 4) * 0.85;
+					var leftPct = 4 + ((id * 29) % 87);
+					var durationSec = 5.0 + (id % 4) * 0.85;
 					var swayPx = (id % 2 === 0 ? 1 : -1) * (14 + (id % 3) * 8);
 
 					setBalloons(function (prev) {
-						var capped = prev.length >= 11 ? prev.slice(prev.length - 10) : prev;
+						var capped = prev.length >= 22 ? prev.slice(prev.length - 21) : prev;
 						return capped.concat([
 							{
 								id: id,
@@ -1483,8 +1482,11 @@
 					spawnOne();
 					spawnOne();
 					spawnOne();
-					intervalRef.current = window.setInterval(spawnOne, 750);
-				}, 1100);
+					spawnOne();
+					spawnOne();
+					spawnOne();
+					intervalRef.current = window.setInterval(spawnOne, 370);
+				}, 900);
 
 				return function () {
 					if (intervalRef.current !== null) {
@@ -1501,12 +1503,14 @@
 		);
 
 		function handlePop(item, e) {
-			if (item.popped) return;
+			if (item.popped || poppedIdsRef.current[item.id]) return;
+			poppedIdsRef.current[item.id] = true;
 			SoundFX.playPop();
-			var nextCount = poppedCount + 1;
+			poppedCountRef.current += 1;
+			var nextCount = poppedCountRef.current;
 			setPoppedCount(nextCount);
-			if (nextCount === 67 && !egg67Shown) {
-				setEgg67Shown(true);
+			if (nextCount >= 67 && !egg67ShownRef.current) {
+				egg67ShownRef.current = true;
 				setEgg67Open(true);
 				SoundFX.playFanfare();
 			}
