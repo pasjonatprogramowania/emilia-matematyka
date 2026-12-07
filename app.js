@@ -575,16 +575,19 @@
 				label: "1 cm = 10 mm",
 				desc: "Między dwiema kreskami centymetra mieści się 10 małych milimetrów.",
 				eq: "1 centymetr = 10 milimetrów",
+				scene: "cheat_cm",
 			},
 			{
 				label: "1 dm = 10 cm",
 				desc: "Jeden decymetr to dziesięć centymetrów na szkolnej linijce.",
 				eq: "1 decymetr = 10 centymetrów",
+				scene: "cheat_dm",
 			},
 			{
 				label: "1 m = 10 dm = 100 cm",
 				desc: "Jeden metr to aż sto centymetrów albo dziesięć decymetrów!",
 				eq: "1 metr = 10 decymetrów = 100 centymetrów",
+				scene: "cheat_m",
 			},
 		];
 
@@ -768,7 +771,14 @@
 							{ className: "cheat-panel" },
 							h("h3", null, lengthUnits[unitStep].eq),
 							h("p", { style: { fontWeight: 700 } }, lengthUnits[unitStep].desc),
-							h(LengthSVG, { scene: "ruler_measure" }),
+							h(
+								"div",
+								{
+									key: lengthUnits[unitStep].scene,
+									className: "animate__animated animate__fadeIn animate__faster",
+								},
+								h(LengthSVG, { scene: lengthUnits[unitStep].scene }),
+							),
 						),
 				  ),
 		);

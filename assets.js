@@ -2247,6 +2247,324 @@
 		];
 	}
 
+	function cheatCmScene() {
+		var x0 = 50;
+		var step = 36; // 10 mm * 36 = 360px wide
+		var mmBlocks = [];
+		var ticks = [];
+		var nums = [];
+		var colors = ["#38BDF8", "#7DD3FC"];
+		for (var i = 0; i < 10; i += 1) {
+			mmBlocks.push(
+				h("rect", {
+					key: "mmb" + i,
+					x: x0 + i * step,
+					y: 66,
+					width: step,
+					height: 26,
+					fill: colors[i % 2],
+					stroke: INK,
+					strokeWidth: 2,
+				}),
+			);
+		}
+		for (var j = 0; j <= 10; j += 1) {
+			var tx = x0 + j * step;
+			var isMajor = j === 0 || j === 5 || j === 10;
+			ticks.push(
+				h("line", {
+					key: "cmt" + j,
+					x1: tx,
+					y1: 112,
+					x2: tx,
+					y2: 112 + (j === 0 || j === 10 ? 22 : j === 5 ? 17 : 11),
+					stroke: INK,
+					strokeWidth: isMajor ? 2.5 : 1.8,
+					strokeLinecap: "round",
+				}),
+			);
+			nums.push(
+				h(
+					"text",
+					{
+						key: "cmn" + j,
+						x: tx,
+						y: 147,
+						textAnchor: "middle",
+						fontSize: isMajor ? 12 : 10,
+						fontWeight: 700,
+						fill: INK,
+						fontFamily: FONT,
+					},
+					j === 10 ? "10 mm" : String(j),
+				),
+			);
+		}
+		return [
+			label(230, 34, "Powiększony fragment linijki: 10 małych milimetrów", {
+				textAnchor: "middle",
+				fontSize: 15,
+				fill: "#0369A1",
+			}),
+			h("text", {
+				key: "mm-top",
+				x: 230,
+				y: 57,
+				textAnchor: "middle",
+				fontSize: 13,
+				fontWeight: 700,
+				fill: INK,
+				fontFamily: FONT,
+			}, "10 części po 1 mm"),
+			mmBlocks,
+			h("rect", {
+				key: "cmr",
+				x: 36,
+				y: 112,
+				width: 388,
+				height: 44,
+				rx: 7,
+				fill: "#F6C28B",
+			}),
+			ticks,
+			nums,
+			h(
+				"rect",
+				stroke({
+					key: "cmr2",
+					x: 36,
+					y: 112,
+					width: 388,
+					height: 44,
+					rx: 7,
+					fill: "none",
+				}),
+			),
+			h("path", {
+				key: "cmbrk",
+				d: "M50,164 L50,176 L410,176 L410,164",
+				stroke: "#0369A1",
+				strokeWidth: 2.5,
+				fill: "none",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+			}),
+			label(230, 198, "1 cm = 10 mm", {
+				textAnchor: "middle",
+				fontSize: 17,
+				fill: "#0369A1",
+			}),
+		];
+	}
+
+	function cheatDmScene() {
+		var x0 = 50;
+		var step = 36; // 10 cm * 36 = 360px wide
+		var cmBlocks = [];
+		var ticks = [];
+		var nums = [];
+		var colors = ["#34D399", "#6EE7B7"];
+		for (var i = 0; i < 10; i += 1) {
+			cmBlocks.push(
+				h("rect", {
+					key: "cmb" + i,
+					x: x0 + i * step,
+					y: 66,
+					width: step,
+					height: 28,
+					fill: colors[i % 2],
+					stroke: INK,
+					strokeWidth: 2,
+				}),
+			);
+			cmBlocks.push(
+				h(
+					"text",
+					{
+						key: "cml" + i,
+						x: x0 + i * step + step / 2,
+						y: 84,
+						textAnchor: "middle",
+						fontSize: 10,
+						fontWeight: 700,
+						fill: INK,
+						fontFamily: FONT,
+					},
+					"1 cm",
+				),
+			);
+		}
+		for (var j = 0; j <= 10; j += 1) {
+			var tx = x0 + j * step;
+			ticks.push(
+				h("line", {
+					key: "dmt" + j,
+					x1: tx,
+					y1: 112,
+					x2: tx,
+					y2: 129,
+					stroke: INK,
+					strokeWidth: 2.5,
+					strokeLinecap: "round",
+				}),
+			);
+			nums.push(
+				h(
+					"text",
+					{
+						key: "dmn" + j,
+						x: tx,
+						y: 146,
+						textAnchor: "middle",
+						fontSize: 12,
+						fontWeight: 700,
+						fill: INK,
+						fontFamily: FONT,
+					},
+					j === 10 ? "10 cm" : String(j),
+				),
+			);
+		}
+		return [
+			label(230, 34, "Jeden decymetr to odcinek od 0 do 10 cm na linijce", {
+				textAnchor: "middle",
+				fontSize: 15,
+				fill: "#047857",
+			}),
+			cmBlocks,
+			h("rect", {
+				key: "dmr",
+				x: 36,
+				y: 112,
+				width: 388,
+				height: 44,
+				rx: 7,
+				fill: "#F6C28B",
+			}),
+			ticks,
+			nums,
+			h(
+				"rect",
+				stroke({
+					key: "dmr2",
+					x: 36,
+					y: 112,
+					width: 388,
+					height: 44,
+					rx: 7,
+					fill: "none",
+				}),
+			),
+			h("path", {
+				key: "dmbrk",
+				d: "M50,164 L50,176 L410,176 L410,164",
+				stroke: "#047857",
+				strokeWidth: 2.5,
+				fill: "none",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+			}),
+			label(230, 198, "1 dm = 10 cm", {
+				textAnchor: "middle",
+				fontSize: 17,
+				fill: "#047857",
+			}),
+		];
+	}
+
+	function cheatMScene() {
+		var x0 = 40;
+		var step = 38; // 10 dm * 38 = 380px wide
+		var dmBlocks = [];
+		var cmNums = [];
+		var colors = ["#FBBF24", "#FDE68A"];
+		for (var i = 0; i < 10; i += 1) {
+			dmBlocks.push(
+				h("rect", {
+					key: "dmb" + i,
+					x: x0 + i * step,
+					y: 78,
+					width: step,
+					height: 44,
+					fill: colors[i % 2],
+					stroke: INK,
+					strokeWidth: 2,
+				}),
+			);
+			dmBlocks.push(
+				h(
+					"text",
+					{
+						key: "dml" + i,
+						x: x0 + i * step + step / 2,
+						y: 104,
+						textAnchor: "middle",
+						fontSize: 10,
+						fontWeight: 700,
+						fill: INK,
+						fontFamily: FONT,
+					},
+					"1 dm",
+				),
+			);
+		}
+		for (var j = 0; j <= 10; j += 1) {
+			cmNums.push(
+				h(
+					"text",
+					{
+						key: "mn" + j,
+						x: x0 + j * step,
+						y: 142,
+						textAnchor: "middle",
+						fontSize: 10.5,
+						fontWeight: 700,
+						fill: INK,
+						fontFamily: FONT,
+					},
+					j === 0 ? "0" : j === 10 ? "100 cm" : String(j * 10),
+				),
+			);
+		}
+		return [
+			label(230, 30, "Taśma o długości 1 metra: 10 decymetrów po 10 cm", {
+				textAnchor: "middle",
+				fontSize: 15,
+				fill: "#B45309",
+			}),
+			h("path", {
+				key: "mtop",
+				d: "M40,66 L40,56 L420,56 L420,66",
+				stroke: "#B45309",
+				strokeWidth: 2.5,
+				fill: "none",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+			}),
+			label(230, 50, "10 dm", {
+				textAnchor: "middle",
+				fontSize: 13,
+				fill: "#B45309",
+			}),
+			dmBlocks,
+			cmNums,
+			h("path", {
+				key: "mbrk",
+				d: "M40,154 L40,168 L420,168 L420,154",
+				stroke: "#B45309",
+				strokeWidth: 2.5,
+				fill: "none",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+			}),
+			label(230, 192, "1 m = 10 dm = 100 cm", {
+				textAnchor: "middle",
+				fontSize: 17,
+				fill: "#B45309",
+			}),
+		];
+	}
+
 	function LengthSVG(props) {
 		props = props || {};
 		var scene = props.scene;
@@ -2270,6 +2588,15 @@
 				break;
 			case "string_challenge":
 				children = stringScene();
+				break;
+			case "cheat_cm":
+				children = cheatCmScene();
+				break;
+			case "cheat_dm":
+				children = cheatDmScene();
+				break;
+			case "cheat_m":
+				children = cheatMScene();
 				break;
 			default:
 				children = compareObjectsScene();
