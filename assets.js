@@ -1096,7 +1096,7 @@
 		var surfaceY = bounds.y + bounds.h * (1 - fillPercent / 100);
 		var liquidHeight = Math.max(0, bounds.y + bounds.h - surfaceY);
 		var transition =
-			"y 0.45s cubic-bezier(0.34,1.56,0.64,1), height 0.45s cubic-bezier(0.34,1.56,0.64,1), transform 0.45s ease";
+			"y 0.45s cubic-bezier(0.22,1,0.36,1), height 0.45s cubic-bezier(0.22,1,0.36,1), transform 0.45s ease";
 
 		var ticks = Array.isArray(props.ticks) ? props.ticks : [];
 		var targetY =
@@ -1125,7 +1125,7 @@
 							"px)",
 						transition: reduced
 							? "none"
-							: "transform 0.45s cubic-bezier(0.34,1.56,0.64,1)",
+							: "transform 0.45s cubic-bezier(0.22,1,0.36,1)",
 					},
 				}),
 				h(
@@ -1135,7 +1135,7 @@
 							transform: "translateY(" + surfaceY + "px)",
 							transition: reduced
 								? "none"
-								: "transform 0.45s cubic-bezier(0.34,1.56,0.64,1)",
+								: "transform 0.45s cubic-bezier(0.22,1,0.36,1)",
 						},
 					},
 					h(
