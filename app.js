@@ -16,7 +16,20 @@
 	var BadgeSVG = Assets.BadgeSVG;
 	var ConfettiBurst = Assets.ConfettiBurst;
 
-	var STORAGE_KEY = "emilka_miary_progress_v1";
+	var STORAGE_KEY = "emilka_miary_progress_v2";
+
+	function sanitizeModeMap(rawMap) {
+		var clean = {};
+		if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) {
+			return clean;
+		}
+		Data.MODES.forEach(function (mode) {
+			if (rawMap[mode.id] === true) {
+				clean[mode.id] = true;
+			}
+		});
+		return clean;
+	}
 
 	function loadProgress() {
 		try {
@@ -24,15 +37,12 @@
 			if (!raw) return { stars: 0, unlockedBadges: {}, completedModes: {} };
 			var parsed = JSON.parse(raw);
 			return {
-				stars: typeof parsed.stars === "number" ? parsed.stars : 0,
-				unlockedBadges:
-					parsed && typeof parsed.unlockedBadges === "object"
-						? parsed.unlockedBadges
-						: {},
-				completedModes:
-					parsed && typeof parsed.completedModes === "object"
-						? parsed.completedModes
-						: {},
+				stars:
+					parsed && typeof parsed.stars === "number" && isFinite(parsed.stars) && parsed.stars >= 0
+						? Math.floor(parsed.stars)
+						: 0,
+				unlockedBadges: sanitizeModeMap(parsed && parsed.unlockedBadges),
+				completedModes: sanitizeModeMap(parsed && parsed.completedModes),
 			};
 		} catch (e) {
 			return { stars: 0, unlockedBadges: {}, completedModes: {} };
@@ -42,6 +52,15 @@
 	function saveProgress(next) {
 		try {
 			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+		} catch (e) {
+			/* storage disabled */
+		}
+	}
+
+	function clearSavedProgress() {
+		try {
+			window.localStorage.removeItem(STORAGE_KEY);
+			window.localStorage.removeItem("emilka_miary_progress_v1");
 		} catch (e) {
 			/* storage disabled */
 		}
@@ -359,6 +378,10 @@
 		var noticeKey = _noticeKey[0];
 		var setNoticeKey = _noticeKey[1];
 
+		var _confirmReset = useState(false);
+		var confirmReset = _confirmReset[0];
+		var setConfirmReset = _confirmReset[1];
+
 		var completedCount = Data.MODES.filter(function (m) {
 			return !!progress.completedModes[m.id];
 		}).length;
@@ -567,6 +590,34 @@
 							{ className: "status-chip tabular" },
 							"Ukończono " + completedCount + " z " + Data.MODES.length,
 						),
+						completedCount > 0 || progress.stars > 0
+							? h(
+									"button",
+									{
+										type: "button",
+										className:
+											"btn-block btn-compact " +
+											(confirmReset ? "btn-coral" : ""),
+										onClick: function () {
+											if (!confirmReset) {
+												SoundFX.playPop();
+												setConfirmReset(true);
+											} else {
+												SoundFX.playPop();
+												setConfirmReset(false);
+												setNoticeKey(0);
+												props.onResetProgress();
+											}
+										},
+									},
+									h(Icon, { name: "trash", size: 18 }),
+									h(
+										"span",
+										null,
+										confirmReset ? "Na pewno wyzerować?" : "Resetuj postęp",
+									),
+							  )
+							: null,
 					),
 				),
 				noticeKey > 0 && !props.allCompleted
@@ -1358,6 +1409,14 @@
 		var poppedCount = _poppedCount[0];
 		var setPoppedCount = _poppedCount[1];
 
+		var _egg67Open = useState(false);
+		var egg67Open = _egg67Open[0];
+		var setEgg67Open = _egg67Open[1];
+
+		var _egg67Shown = useState(false);
+		var egg67Shown = _egg67Shown[0];
+		var setEgg67Shown = _egg67Shown[1];
+
 		var nextIdRef = useRef(1);
 		var timersRef = useRef([]);
 		var intervalRef = useRef(null);
@@ -1444,9 +1503,13 @@
 		function handlePop(item, e) {
 			if (item.popped) return;
 			SoundFX.playPop();
-			setPoppedCount(function (c) {
-				return c + 1;
-			});
+			var nextCount = poppedCount + 1;
+			setPoppedCount(nextCount);
+			if (nextCount === 67 && !egg67Shown) {
+				setEgg67Shown(true);
+				setEgg67Open(true);
+				SoundFX.playFanfare();
+			}
 			setBalloons(function (prev) {
 				return prev.map(function (b) {
 					return b.id === item.id ? Object.assign({}, b, { popped: true }) : b;
@@ -1597,6 +1660,50 @@
 				),
 				h("span", null, "Przebite baloniki: " + poppedCount),
 			),
+			egg67Open
+				? h(
+						"div",
+						{
+							className:
+								"easter-egg-67-backdrop animate__animated animate__fadeIn animate__faster",
+							role: "dialog",
+							"aria-modal": "true",
+							"aria-label": "Sekretna animacja 67",
+						},
+						h(
+							"div",
+							{
+								className:
+									"easter-egg-67-card animate__animated animate__jackInTheBox animate__fast",
+							},
+							h(
+								"div",
+								{ className: "egg-digits-row", "aria-hidden": "true" },
+								h("span", { className: "egg-digit egg-digit-6" }, "6"),
+								h("span", { className: "egg-digit egg-digit-7" }, "7"),
+							),
+							h("h2", { style: { marginTop: "6px" } }, "SEKRET 67 ODKRYTY!"),
+							h(
+								"p",
+								{ style: { fontWeight: 800, fontSize: "1.08rem" } },
+								"Niesamowite! Przebiłeś dokładnie 67 baloników!",
+							),
+							h(
+								"button",
+								{
+									type: "button",
+									className: "btn-block btn-amber",
+									onClick: function () {
+										SoundFX.playPop();
+										setEgg67Open(false);
+									},
+								},
+								h(Icon, { name: "check", size: 20 }),
+								h("span", null, "Super, bawię się dalej!"),
+							),
+						),
+				  )
+				: null,
 		);
 
 		if (
@@ -2577,6 +2684,13 @@
 			if (!next) SoundFX.playPop();
 		}
 
+		function resetProgress() {
+			clearSavedProgress();
+			setPendingFinale(false);
+			setShowFinale(false);
+			setProgress({ stars: 0, unlockedBadges: {}, completedModes: {} });
+		}
+
 		return h(
 			"div",
 			{ className: "app-shell" },
@@ -2632,6 +2746,7 @@
 					? h(MenuView, {
 							progress: progress,
 							allCompleted: allCompleted,
+							onResetProgress: resetProgress,
 							onOpenFinale: function () {
 								setShowFinale(true);
 							},
