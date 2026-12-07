@@ -523,14 +523,31 @@
 					{ className: "badges-shelf-head" },
 					h("h2", { style: { margin: 0 } }, "Twoje odznaki nagród"),
 					h(
-						"span",
-						{ className: "status-chip tabular" },
-						"Zdobyto " +
-							Object.keys(progress.unlockedBadges).filter(function (k) {
-								return progress.unlockedBadges[k];
-							}).length +
-							" z " +
-							Data.MODES.length,
+						"div",
+						{ style: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" } },
+						h(
+							"button",
+							{
+								type: "button",
+								className: "btn-block btn-compact btn-amber",
+								onClick: function () {
+									SoundFX.playPop();
+									props.onOpenFinale();
+								},
+							},
+							h(Icon, { name: "star", size: 20 }),
+							h("span", null, "Wyświetl finałową animację"),
+						),
+						h(
+							"span",
+							{ className: "status-chip tabular" },
+							"Zdobyto " +
+								Object.keys(progress.unlockedBadges).filter(function (k) {
+									return progress.unlockedBadges[k];
+								}).length +
+								" z " +
+								Data.MODES.length,
+						),
 					),
 				),
 				h(
@@ -1029,13 +1046,14 @@
 		}
 	}
 
-	function GoldMedalSVG() {
+	function GoldMedalSVG(props) {
+		var size = (props && props.size) || 148;
 		return h(
 			"svg",
 			{
 				viewBox: "0 0 180 180",
-				width: 148,
-				height: 148,
+				width: size,
+				height: size,
 				role: "img",
 				"aria-label": "Złoty medal Mistrz Miar",
 				style: { display: "block", margin: "0 auto" },
@@ -1353,8 +1371,9 @@
 				addTimeout(function () {
 					spawnOne();
 					spawnOne();
-					intervalRef.current = window.setInterval(spawnOne, 820);
-				}, 1450);
+					spawnOne();
+					intervalRef.current = window.setInterval(spawnOne, 750);
+				}, 1100);
 
 				return function () {
 					if (intervalRef.current !== null) {
@@ -1408,14 +1427,16 @@
 
 		if (reduced) return null;
 
-		return h(
+		var fullCls = props.fullPage ? " is-fullpage" : "";
+
+		var overlayContent = h(
 			React.Fragment,
 			null,
 			ribbonPhase !== "done"
 				? h(
 						"div",
 						{
-							className: "celebration-ribbon-stage",
+							className: "celebration-ribbon-stage" + fullCls,
 							"aria-hidden": "true",
 						},
 						h(
@@ -1440,7 +1461,10 @@
 				: null,
 			h(
 				"div",
-				{ className: "balloon-layer", "aria-label": "Latające baloniki i bąbelki" },
+				{
+					className: "balloon-layer" + fullCls,
+					"aria-label": "Latające baloniki i bąbelki",
+				},
 				balloons.map(function (item) {
 					return h(
 						"button",
@@ -1483,7 +1507,7 @@
 						"div",
 						{
 							key: br.id,
-							className: "pop-burst",
+							className: "pop-burst" + fullCls,
 							"aria-hidden": "true",
 							style: { left: br.x + "px", top: br.y + "px" },
 						},
@@ -1498,7 +1522,7 @@
 			),
 			h(
 				"div",
-				{ className: "balloon-counter tabular", "aria-live": "polite" },
+				{ className: "balloon-counter tabular" + fullCls, "aria-live": "polite" },
 				h(
 					"svg",
 					{ viewBox: "0 0 24 28", width: 20, height: 24, "aria-hidden": "true" },
@@ -1522,6 +1546,103 @@
 				h("span", null, "Przebite baloniki: " + poppedCount),
 			),
 		);
+
+		if (
+			typeof document !== "undefined" &&
+			document.body &&
+			typeof ReactDOM !== "undefined" &&
+			ReactDOM.createPortal
+		) {
+			return ReactDOM.createPortal(overlayContent, document.body);
+		}
+		return overlayContent;
+	}
+
+	function GrandFinaleOverlay(props) {
+		useEffect(function () {
+			SoundFX.playFanfare();
+		}, []);
+
+		var content = h(
+			"div",
+			{
+				className: "grand-finale-backdrop animate__animated animate__fadeIn animate__faster",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": "Wielki Finał — ukończono wszystkie zadania",
+			},
+			h(ConfettiBurst, { active: true }),
+			h(CelebrationOverlay, { active: true, fullPage: true }),
+			h(
+				"section",
+				{ className: "grand-finale-card animate__animated animate__bounceIn animate__fast" },
+				h("h1", null, "WIELKI FINAŁ! Mistrz Miar!"),
+				h(
+					"p",
+					{ style: { fontSize: "1.18rem", fontWeight: 800 } },
+					"Ukończyłeś wszystkie 8 działów i wszystkie 43 zadania!",
+				),
+				h(
+					"div",
+					{
+						className:
+							"summary-medal-wrap animate__animated animate__jackInTheBox animate__fast",
+					},
+					h(GoldMedalSVG, { size: 190 }),
+				),
+				h(
+					"div",
+					{ className: "summary-stars" },
+					[1, 2, 3, 4, 5].map(function (n) {
+						return h(Icon, { key: n, name: "star", size: 36 });
+					}),
+				),
+				h(
+					"p",
+					{ className: "tabular", style: { fontWeight: 800, fontSize: "1.15rem" } },
+					"Łącznie zdobytych gwiazdek: " + props.progress.stars,
+				),
+				h(
+					"div",
+					{ className: "grand-finale-badges" },
+					Data.MODES.map(function (m) {
+						return h(
+							"div",
+							{ key: m.id, className: "grand-finale-badge-item" },
+							h(BadgeSVG, { id: m.id, unlocked: true, size: 60 }),
+							h("span", null, Data.BADGES[m.id].title),
+						);
+					}),
+				),
+				h(
+					"div",
+					{ className: "grand-finale-actions" },
+					h(
+						"button",
+						{
+							type: "button",
+							className: "btn-block btn-emerald",
+							onClick: function () {
+								SoundFX.playPop();
+								props.onClose();
+							},
+						},
+						h(Icon, { name: "home", size: 22 }),
+						h("span", null, "Wróć do menu głównego"),
+					),
+				),
+			),
+		);
+
+		if (
+			typeof document !== "undefined" &&
+			document.body &&
+			typeof ReactDOM !== "undefined" &&
+			ReactDOM.createPortal
+		) {
+			return ReactDOM.createPortal(content, document.body);
+		}
+		return content;
 	}
 
 	function SummaryView(props) {
@@ -1538,7 +1659,13 @@
 			h(
 				"section",
 				{ className: "summary-card animate__animated animate__bounceIn animate__fast" },
-				h("h1", null, "Brawo! Tryb ukończony!"),
+				h(
+					"h1",
+					null,
+					props.allCompleted
+						? "Gratulacje! Ukończyłeś wszystkie zadania!"
+						: "Brawo! Tryb ukończony!",
+				),
 				h(
 					"p",
 					{ style: { fontSize: "1.1rem", fontWeight: 700 } },
@@ -1550,7 +1677,7 @@
 						className:
 							"summary-medal-wrap animate__animated animate__jackInTheBox animate__fast",
 					},
-					h(GoldMedalSVG, null),
+					h(GoldMedalSVG, { size: 148 }),
 				),
 				h(
 					"div",
@@ -1574,6 +1701,21 @@
 				h(
 					"div",
 					{ className: "summary-actions" },
+					props.allCompleted
+						? h(
+								"button",
+								{
+									type: "button",
+									className: "btn-block btn-sky",
+									onClick: function () {
+										SoundFX.playPop();
+										props.onOpenFinale();
+									},
+								},
+								h(Icon, { name: "star", size: 20 }),
+								h("span", null, "Otwórz Wielki Finał!"),
+						  )
+						: null,
 					h(
 						"button",
 						{
@@ -1745,6 +1887,8 @@
 			return h(SummaryView, {
 				modeId: modeId,
 				earnedStars: roundStars,
+				allCompleted: props.allCompleted,
+				onOpenFinale: props.onOpenFinale,
 				onMenu: props.onBack,
 				onReplay: function () {
 					setFinished(false);
@@ -2354,6 +2498,18 @@
 		var progress = _progress[0];
 		var setProgress = _progress[1];
 
+		var _showFinale = useState(false);
+		var showFinale = _showFinale[0];
+		var setShowFinale = _showFinale[1];
+
+		var _pendingFinale = useState(false);
+		var pendingFinale = _pendingFinale[0];
+		var setPendingFinale = _pendingFinale[1];
+
+		var allCompleted = Data.MODES.every(function (m) {
+			return !!progress.completedModes[m.id];
+		});
+
 		function updateProgress(updater) {
 			setProgress(function (prev) {
 				var next = updater(prev);
@@ -2423,6 +2579,10 @@
 				view === "menu"
 					? h(MenuView, {
 							progress: progress,
+							allCompleted: allCompleted,
+							onOpenFinale: function () {
+								setShowFinale(true);
+							},
 							onStartMode: function (modeId) {
 								setActiveMode(modeId);
 								setView("mode");
@@ -2450,8 +2610,17 @@
 					? h(ExerciseView, {
 							key: activeMode,
 							modeId: activeMode,
+							allCompleted: allCompleted,
+							onOpenFinale: function () {
+								setPendingFinale(false);
+								setShowFinale(true);
+							},
 							onBack: function () {
 								setView("menu");
+								if (pendingFinale) {
+									setPendingFinale(false);
+									setShowFinale(true);
+								}
 							},
 							onEarnStar: function () {
 								updateProgress(function (prev) {
@@ -2463,6 +2632,15 @@
 								});
 							},
 							onCompleteMode: function (id) {
+								var wasAllDone = Data.MODES.every(function (m) {
+									return !!progress.completedModes[m.id];
+								});
+								var nextDoneCount = Data.MODES.filter(function (m) {
+									return m.id === id || !!progress.completedModes[m.id];
+								}).length;
+								if (!wasAllDone && nextDoneCount === Data.MODES.length) {
+									setPendingFinale(true);
+								}
 								updateProgress(function (prev) {
 									var nextBadges = Object.assign({}, prev.unlockedBadges);
 									var nextCompleted = Object.assign({}, prev.completedModes);
@@ -2478,6 +2656,15 @@
 					  })
 					: null,
 			),
+			showFinale
+				? h(GrandFinaleOverlay, {
+						progress: progress,
+						onClose: function () {
+							setShowFinale(false);
+							setView("menu");
+						},
+				  })
+				: null,
 		);
 	}
 

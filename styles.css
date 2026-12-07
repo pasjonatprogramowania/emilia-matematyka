@@ -1382,6 +1382,83 @@ button {
   pointer-events: none;
 }
 
+/* Full-page Grand Finale Celebration */
+.celebration-ribbon-stage.is-fullpage {
+  z-index: 95;
+}
+
+.balloon-layer.is-fullpage {
+  z-index: 70;
+}
+
+.balloon-counter.is-fullpage {
+  z-index: 85;
+}
+
+.pop-burst.is-fullpage {
+  z-index: 90;
+}
+
+.grand-finale-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 76px;
+  background-color: #FEF08A;
+  background-image: radial-gradient(rgba(2, 132, 199, 0.15) 2px, transparent 2px);
+  background-size: 26px 26px;
+}
+
+.grand-finale-card {
+  position: relative;
+  z-index: 65;
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+  padding: 30px 26px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 3px solid var(--border-ink);
+  border-radius: 26px;
+  box-shadow: inset 0 -5px 0 rgba(15, 23, 42, 0.1), 0 16px 36px rgba(30, 41, 59, 0.18);
+}
+
+.grand-finale-badges {
+  position: relative;
+  z-index: 75;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  gap: 10px;
+  margin: 16px 0 20px;
+}
+
+.grand-finale-badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: #FEF9C3;
+  border: 2px solid var(--border-ink);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.grand-finale-actions {
+  position: relative;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
 /* ==========================================================================
    Responsive (Tablet & Phone) + Reduced Motion
    ========================================================================== */
@@ -1405,6 +1482,10 @@ button {
   }
 
   .sort-slots {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .grand-finale-badges {
     grid-template-columns: repeat(2, minmax(120px, 1fr));
   }
 }
