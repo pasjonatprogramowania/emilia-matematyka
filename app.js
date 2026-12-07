@@ -5,6 +5,7 @@
 	var useState = React.useState;
 	var useEffect = React.useEffect;
 	var useMemo = React.useMemo;
+	var useRef = React.useRef;
 
 	var Data = window.AppData;
 	var Assets = window.AppAssets;
@@ -1010,8 +1011,518 @@
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* Summary Screen                                                     */
+	/* Summary Screen & Celebration Overlay                               */
 	/* ------------------------------------------------------------------ */
+
+	var BALLOON_PALETTE = ["#FB7185", "#38BDF8", "#FACC15", "#34D399", "#FB923C"];
+	var BALLOON_MOTIFS = ["drop", "star", "ruler"];
+
+	function isReducedMotion() {
+		try {
+			return !!(
+				typeof window !== "undefined" &&
+				window.matchMedia &&
+				window.matchMedia("(prefers-reduced-motion: reduce)").matches
+			);
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function GoldMedalSVG() {
+		return h(
+			"svg",
+			{
+				viewBox: "0 0 180 180",
+				width: 148,
+				height: 148,
+				role: "img",
+				"aria-label": "Złoty medal Mistrz Miar",
+				style: { display: "block", margin: "0 auto" },
+			},
+			// Ribbon tails
+			h("polygon", {
+				points: "54,18 82,18 92,76 62,76",
+				fill: "#E11D48",
+				stroke: "#1E293B",
+				strokeWidth: 3,
+				strokeLinejoin: "round",
+			}),
+			h("polygon", {
+				points: "98,18 126,18 118,76 88,76",
+				fill: "#0284C7",
+				stroke: "#1E293B",
+				strokeWidth: 3,
+				strokeLinejoin: "round",
+			}),
+			// Outer gold coin
+			h("circle", {
+				cx: 90,
+				cy: 108,
+				r: 58,
+				fill: "#FACC15",
+				stroke: "#1E293B",
+				strokeWidth: 3.5,
+			}),
+			h("circle", {
+				cx: 90,
+				cy: 108,
+				r: 47,
+				fill: "#FDE047",
+				stroke: "#CA8A04",
+				strokeWidth: 2.5,
+				strokeDasharray: "6 4",
+			}),
+			// Star center
+			h("polygon", {
+				points: "90,69 97,85 114,87 101,99 105,116 90,107 75,116 79,99 66,87 83,85",
+				fill: "#FFFBEB",
+				stroke: "#B45309",
+				strokeWidth: 2.5,
+				strokeLinejoin: "round",
+			}),
+			// Banner ribbon across bottom
+			h("rect", {
+				x: 24,
+				y: 128,
+				width: 132,
+				height: 30,
+				rx: 15,
+				fill: "#FFFFFF",
+				stroke: "#1E293B",
+				strokeWidth: 3,
+			}),
+			h(
+				"text",
+				{
+					x: 90,
+					y: 148,
+					textAnchor: "middle",
+					fontSize: 15,
+					fontWeight: 800,
+					fill: "#1E293B",
+					fontFamily: "'Baloo 2','Nunito',sans-serif",
+				},
+				"MISTRZ MIAR!",
+			),
+		);
+	}
+
+	function RibbonHalfSVG(props) {
+		var isLeft = props.side === "left";
+		var ticks = [];
+		for (var i = 0; i <= 16; i += 1) {
+			var x = 10 + i * 20;
+			var major = i % 2 === 0;
+			ticks.push(
+				h("line", {
+					key: "rt" + i,
+					x1: x,
+					y1: 8,
+					x2: x,
+					y2: major ? 26 : 18,
+					stroke: "#1E293B",
+					strokeWidth: major ? 2.5 : 1.8,
+					strokeLinecap: "round",
+				}),
+			);
+			if (major) {
+				ticks.push(
+					h(
+						"text",
+						{
+							key: "rn" + i,
+							x: x,
+							y: 44,
+							textAnchor: "middle",
+							fontSize: 13,
+							fontWeight: 800,
+							fill: "#1E293B",
+							fontFamily: "'Baloo 2','Nunito',sans-serif",
+						},
+						String((isLeft ? 0 : 8) + i / 2),
+					),
+				);
+			}
+		}
+		var tearPath = isLeft
+			? "M328,8 L338,20 L326,32 L338,44 L328,56 L8,56 L8,8 Z"
+			: "M12,8 L2,20 L14,32 L2,44 L12,56 L332,56 L332,8 Z";
+		return h(
+			"svg",
+			{
+				viewBox: "0 0 340 64",
+				style: { width: "100%", height: "100%", display: "block", overflow: "visible" },
+				"aria-hidden": "true",
+			},
+			h("path", {
+				d: tearPath,
+				fill: isLeft ? "#FACC15" : "#FB7185",
+				stroke: "#1E293B",
+				strokeWidth: 3.5,
+				strokeLinejoin: "round",
+			}),
+			ticks,
+		);
+	}
+
+	function BalloonOrBubbleSVG(props) {
+		var isBubble = props.kind === "bubble";
+		var color = props.color || "#38BDF8";
+		var motif = props.motif || "drop";
+
+		function renderMotif() {
+			if (motif === "star") {
+				return h("polygon", {
+					points: "32,21 35,28 42,29 37,34 38,41 32,37 26,41 27,34 22,29 29,28",
+					fill: "#FFFBEB",
+					stroke: "#1E293B",
+					strokeWidth: 1.8,
+					strokeLinejoin: "round",
+				});
+			}
+			if (motif === "ruler") {
+				return h(
+					"g",
+					{ transform: "rotate(-20 32 32)" },
+					h("rect", {
+						x: 20,
+						y: 26,
+						width: 24,
+						height: 11,
+						rx: 2.5,
+						fill: "#FDE68A",
+						stroke: "#1E293B",
+						strokeWidth: 1.8,
+					}),
+					h("line", { x1: 25, y1: 26, x2: 25, y2: 31, stroke: "#1E293B", strokeWidth: 1.5 }),
+					h("line", { x1: 32, y1: 26, x2: 32, y2: 32, stroke: "#1E293B", strokeWidth: 1.5 }),
+					h("line", { x1: 39, y1: 26, x2: 39, y2: 31, stroke: "#1E293B", strokeWidth: 1.5 }),
+				);
+			}
+			return h("path", {
+				d: "M32,20 C27,27 25,31 25,35 A7,7 0 0 0 39,35 C39,31 37,27 32,20 Z",
+				fill: isBubble ? "#38BDF8" : "#E0F2FE",
+				stroke: "#1E293B",
+				strokeWidth: 1.8,
+				strokeLinejoin: "round",
+			});
+		}
+
+		if (isBubble) {
+			return h(
+				"svg",
+				{ viewBox: "0 0 64 68", width: 62, height: 66, "aria-hidden": "true" },
+				h("circle", {
+					cx: 32,
+					cy: 32,
+					r: 25,
+					fill: "rgba(186, 230, 253, 0.72)",
+					stroke: "#0284C7",
+					strokeWidth: 3,
+				}),
+				h("path", {
+					d: "M17,24 A18,18 0 0 1 30,13",
+					fill: "none",
+					stroke: "#FFFFFF",
+					strokeWidth: 3.5,
+					strokeLinecap: "round",
+				}),
+				renderMotif(),
+			);
+		}
+
+		return h(
+			"svg",
+			{ viewBox: "0 0 64 84", width: 60, height: 78, "aria-hidden": "true" },
+			h("path", {
+				d: "M32,59 Q27,69 34,76 Q37,80 31,83",
+				fill: "none",
+				stroke: "#1E293B",
+				strokeWidth: 2.2,
+				strokeLinecap: "round",
+			}),
+			h("polygon", {
+				points: "28,58 36,58 32,52",
+				fill: color,
+				stroke: "#1E293B",
+				strokeWidth: 2.2,
+				strokeLinejoin: "round",
+			}),
+			h("ellipse", {
+				cx: 32,
+				cy: 30,
+				rx: 23,
+				ry: 26,
+				fill: color,
+				stroke: "#1E293B",
+				strokeWidth: 2.8,
+			}),
+			h("path", {
+				d: "M17,22 A15,18 0 0 1 28,10",
+				fill: "none",
+				stroke: "#FFFFFF",
+				strokeWidth: 3.2,
+				strokeLinecap: "round",
+				opacity: 0.85,
+			}),
+			renderMotif(),
+		);
+	}
+
+	function CelebrationOverlay(props) {
+		var reduced = isReducedMotion();
+		var _ribbonPhase = useState(reduced ? "done" : "unroll");
+		var ribbonPhase = _ribbonPhase[0];
+		var setRibbonPhase = _ribbonPhase[1];
+
+		var _balloons = useState([]);
+		var balloons = _balloons[0];
+		var setBalloons = _balloons[1];
+
+		var _bursts = useState([]);
+		var bursts = _bursts[0];
+		var setBursts = _bursts[1];
+
+		var _poppedCount = useState(0);
+		var poppedCount = _poppedCount[0];
+		var setPoppedCount = _poppedCount[1];
+
+		var nextIdRef = useRef(1);
+		var timersRef = useRef([]);
+		var intervalRef = useRef(null);
+
+		function addTimeout(fn, ms) {
+			var tid = window.setTimeout(function () {
+				timersRef.current = timersRef.current.filter(function (id) {
+					return id !== tid;
+				});
+				fn();
+			}, ms);
+			timersRef.current.push(tid);
+			return tid;
+		}
+
+		useEffect(
+			function () {
+				if (!props.active || reduced) return undefined;
+
+				addTimeout(function () {
+					setRibbonPhase("snap");
+				}, 760);
+
+				addTimeout(function () {
+					setRibbonPhase("done");
+				}, 1780);
+
+				function spawnOne() {
+					var id = nextIdRef.current;
+					nextIdRef.current += 1;
+					var kind = id % 3 === 0 ? "bubble" : "balloon";
+					var color = BALLOON_PALETTE[id % BALLOON_PALETTE.length];
+					var motif = BALLOON_MOTIFS[id % BALLOON_MOTIFS.length];
+					var leftPct = 5 + ((id * 17) % 86);
+					var durationSec = 5.4 + (id % 4) * 0.85;
+					var swayPx = (id % 2 === 0 ? 1 : -1) * (14 + (id % 3) * 8);
+
+					setBalloons(function (prev) {
+						var capped = prev.length >= 11 ? prev.slice(prev.length - 10) : prev;
+						return capped.concat([
+							{
+								id: id,
+								kind: kind,
+								color: color,
+								motif: motif,
+								leftPct: leftPct,
+								durationSec: durationSec,
+								swayPx: swayPx,
+								popped: false,
+							},
+						]);
+					});
+
+					addTimeout(function () {
+						setBalloons(function (prev) {
+							return prev.filter(function (b) {
+								return b.id !== id;
+							});
+						});
+					}, Math.round(durationSec * 1000) + 250);
+				}
+
+				addTimeout(function () {
+					spawnOne();
+					spawnOne();
+					intervalRef.current = window.setInterval(spawnOne, 820);
+				}, 1450);
+
+				return function () {
+					if (intervalRef.current !== null) {
+						window.clearInterval(intervalRef.current);
+						intervalRef.current = null;
+					}
+					timersRef.current.forEach(function (tid) {
+						window.clearTimeout(tid);
+					});
+					timersRef.current = [];
+				};
+			},
+			[props.active, reduced],
+		);
+
+		function handlePop(item, e) {
+			if (item.popped) return;
+			SoundFX.playPop();
+			setPoppedCount(function (c) {
+				return c + 1;
+			});
+			setBalloons(function (prev) {
+				return prev.map(function (b) {
+					return b.id === item.id ? Object.assign({}, b, { popped: true }) : b;
+				});
+			});
+
+			var bx = e && typeof e.clientX === "number" ? e.clientX : 200;
+			var by = e && typeof e.clientY === "number" ? e.clientY : 200;
+			var burstId = "burst-" + item.id + "-" + Date.now();
+			setBursts(function (prev) {
+				return prev.concat([{ id: burstId, x: bx, y: by }]);
+			});
+
+			addTimeout(function () {
+				setBalloons(function (prev) {
+					return prev.filter(function (b) {
+						return b.id !== item.id;
+					});
+				});
+			}, 300);
+
+			addTimeout(function () {
+				setBursts(function (prev) {
+					return prev.filter(function (br) {
+						return br.id !== burstId;
+					});
+				});
+			}, 560);
+		}
+
+		if (reduced) return null;
+
+		return h(
+			React.Fragment,
+			null,
+			ribbonPhase !== "done"
+				? h(
+						"div",
+						{
+							className: "celebration-ribbon-stage",
+							"aria-hidden": "true",
+						},
+						h(
+							"div",
+							{
+								className:
+									"ribbon-track " +
+									(ribbonPhase === "snap" ? "is-snapped" : "is-unrolling"),
+							},
+							h(
+								"div",
+								{ className: "ribbon-half ribbon-half-left" },
+								h(RibbonHalfSVG, { side: "left" }),
+							),
+							h(
+								"div",
+								{ className: "ribbon-half ribbon-half-right" },
+								h(RibbonHalfSVG, { side: "right" }),
+							),
+						),
+				  )
+				: null,
+			h(
+				"div",
+				{ className: "balloon-layer", "aria-label": "Latające baloniki i bąbelki" },
+				balloons.map(function (item) {
+					return h(
+						"button",
+						{
+							key: item.id,
+							type: "button",
+							className: "balloon-btn",
+							"aria-label":
+								item.kind === "bubble"
+									? "Przebij bąbelek wody"
+									: "Przebij balonik",
+							style: {
+								left: item.leftPct + "%",
+								animationDuration: item.durationSec + "s",
+							},
+							onClick: function (e) {
+								handlePop(item, e);
+							},
+						},
+						h(
+							"span",
+							{
+								className:
+									"balloon-sway" +
+									(item.popped
+										? " animate__animated animate__zoomOut animate__faster"
+										: ""),
+								style: { "--sway": item.swayPx + "px" },
+							},
+							h(BalloonOrBubbleSVG, {
+								kind: item.kind,
+								color: item.color,
+								motif: item.motif,
+							}),
+						),
+					);
+				}),
+				bursts.map(function (br) {
+					return h(
+						"div",
+						{
+							key: br.id,
+							className: "pop-burst",
+							"aria-hidden": "true",
+							style: { left: br.x + "px", top: br.y + "px" },
+						},
+						[0, 1, 2, 3, 4].map(function (idx) {
+							return h("span", {
+								key: idx,
+								className: "pop-star pop-star-" + idx,
+							});
+						}),
+					);
+				}),
+			),
+			h(
+				"div",
+				{ className: "balloon-counter tabular", "aria-live": "polite" },
+				h(
+					"svg",
+					{ viewBox: "0 0 24 28", width: 20, height: 24, "aria-hidden": "true" },
+					h("ellipse", {
+						cx: 12,
+						cy: 11,
+						rx: 8,
+						ry: 9.5,
+						fill: "#FB7185",
+						stroke: "#1E293B",
+						strokeWidth: 2,
+					}),
+					h("path", {
+						d: "M12,21 Q10,25 13,27",
+						fill: "none",
+						stroke: "#1E293B",
+						strokeWidth: 1.8,
+						strokeLinecap: "round",
+					}),
+				),
+				h("span", null, "Przebite baloniki: " + poppedCount),
+			),
+		);
+	}
 
 	function SummaryView(props) {
 		var mode = Data.MODES.find(function (m) {
@@ -1020,62 +1531,75 @@
 		var badge = Data.BADGES[props.modeId];
 
 		return h(
-			"section",
-			{ className: "summary-card animate__animated animate__bounceIn animate__fast" },
+			"div",
+			{ className: "summary-stage" },
 			h(ConfettiBurst, { active: true }),
-			h("h1", null, "Brawo! Tryb ukończony!"),
+			h(CelebrationOverlay, { active: true }),
 			h(
-				"p",
-				{ style: { fontSize: "1.1rem", fontWeight: 700 } },
-				"Ukończyłeś wszystkie zadania w dziale: " + mode.title + ".",
-			),
-			h(
-				"div",
-				{ className: "summary-stars" },
-				[1, 2, 3].map(function (n) {
-					return h(Icon, { key: n, name: "star", size: 38 });
-				}),
-			),
-			h(
-				"p",
-				{ className: "tabular", style: { fontWeight: 800, fontSize: "1.12rem" } },
-				"Zdobyte gwiazdki w tej rundzie: +" + props.earnedStars,
-			),
-			h(
-				"div",
-				{ className: "summary-badge-wrap animate__animated animate__tada animate__fast" },
-				h(BadgeSVG, { id: props.modeId, unlocked: true, size: 110 }),
-				h("strong", { style: { fontFamily: "var(--font-display)", fontSize: "1.2rem" } }, badge.title),
-				h("span", { style: { fontWeight: 700, color: "var(--ink-muted)" } }, badge.subtitle),
-			),
-			h(
-				"div",
-				{ className: "summary-actions" },
+				"section",
+				{ className: "summary-card animate__animated animate__bounceIn animate__fast" },
+				h("h1", null, "Brawo! Tryb ukończony!"),
 				h(
-					"button",
-					{
-						type: "button",
-						className: "btn-block btn-emerald",
-						onClick: function () {
-							SoundFX.playPop();
-							props.onMenu();
-						},
-					},
-					h(Icon, { name: "home", size: 20 }),
-					h("span", null, "Wróć do menu"),
+					"p",
+					{ style: { fontSize: "1.1rem", fontWeight: 700 } },
+					"Ukończyłeś wszystkie zadania w dziale: " + mode.title + ".",
 				),
 				h(
-					"button",
+					"div",
 					{
-						type: "button",
-						className: "btn-block btn-amber",
-						onClick: function () {
-							SoundFX.playPop();
-							props.onReplay();
-						},
+						className:
+							"summary-medal-wrap animate__animated animate__jackInTheBox animate__fast",
 					},
-					h(Icon, { name: "undo", size: 20 }),
-					h("span", null, "Zagraj jeszcze raz"),
+					h(GoldMedalSVG, null),
+				),
+				h(
+					"div",
+					{ className: "summary-stars" },
+					[1, 2, 3].map(function (n) {
+						return h(Icon, { key: n, name: "star", size: 38 });
+					}),
+				),
+				h(
+					"p",
+					{ className: "tabular", style: { fontWeight: 800, fontSize: "1.12rem" } },
+					"Zdobyte gwiazdki w tej rundzie: +" + props.earnedStars,
+				),
+				h(
+					"div",
+					{ className: "summary-badge-wrap animate__animated animate__tada animate__fast" },
+					h(BadgeSVG, { id: props.modeId, unlocked: true, size: 100 }),
+					h("strong", { style: { fontFamily: "var(--font-display)", fontSize: "1.2rem" } }, badge.title),
+					h("span", { style: { fontWeight: 700, color: "var(--ink-muted)" } }, badge.subtitle),
+				),
+				h(
+					"div",
+					{ className: "summary-actions" },
+					h(
+						"button",
+						{
+							type: "button",
+							className: "btn-block btn-emerald",
+							onClick: function () {
+								SoundFX.playPop();
+								props.onMenu();
+							},
+						},
+						h(Icon, { name: "home", size: 20 }),
+						h("span", null, "Wróć do menu"),
+					),
+					h(
+						"button",
+						{
+							type: "button",
+							className: "btn-block btn-amber",
+							onClick: function () {
+								SoundFX.playPop();
+								props.onReplay();
+							},
+						},
+						h(Icon, { name: "undo", size: 20 }),
+						h("span", null, "Zagraj jeszcze raz"),
+					),
 				),
 			),
 		);
