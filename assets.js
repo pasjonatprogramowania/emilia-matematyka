@@ -4,7 +4,7 @@
 	var h = React.createElement;
 
 	var INK = "#1E293B";
-	var FONT = "'Fredoka','Nunito','Segoe UI',system-ui,sans-serif";
+	var FONT = "'Baloo 2','Nunito','Segoe UI',system-ui,sans-serif";
 	var UID_COUNTER = 0;
 
 	function useUid(prefix) {
