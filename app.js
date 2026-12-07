@@ -112,18 +112,24 @@
 				return h(
 					"svg",
 					common,
-					h("rect", {
-						x: 3,
-						y: 7,
-						width: 18,
-						height: 10,
-						rx: 2,
-						fill: "#FDE68A",
-					}),
-					h("line", { x1: 7, y1: 7, x2: 7, y2: 11 }),
-					h("line", { x1: 11, y1: 7, x2: 11, y2: 12 }),
-					h("line", { x1: 15, y1: 7, x2: 15, y2: 11 }),
-					h("line", { x1: 19, y1: 7, x2: 19, y2: 12 }),
+					h(
+						"g",
+						{ transform: "rotate(-28 12 12)" },
+						h("rect", {
+							x: 2,
+							y: 7.5,
+							width: 20,
+							height: 9,
+							rx: 2,
+							fill: "#FDE68A",
+							strokeWidth: 2,
+						}),
+						h("line", { x1: 6, y1: 7.5, x2: 6, y2: 11.5, strokeWidth: 1.6 }),
+						h("line", { x1: 9, y1: 7.5, x2: 9, y2: 10.2, strokeWidth: 1.5 }),
+						h("line", { x1: 12, y1: 7.5, x2: 12, y2: 12, strokeWidth: 1.6 }),
+						h("line", { x1: 15, y1: 7.5, x2: 15, y2: 10.2, strokeWidth: 1.5 }),
+						h("line", { x1: 18, y1: 7.5, x2: 18, y2: 11.5, strokeWidth: 1.6 }),
+					),
 				);
 			case "scale":
 				return h(
@@ -259,6 +265,81 @@
 		);
 	}
 
+	function HeroRulerSVG() {
+		var ticks = [];
+		var nums = [];
+		for (var i = 0; i <= 10; i += 1) {
+			var x = 22 + i * 10.5;
+			var major = i % 2 === 0;
+			ticks.push(
+				h("line", {
+					key: "t" + i,
+					x1: x,
+					y1: 34,
+					x2: x,
+					y2: major ? 49 : 43,
+					stroke: "#1E293B",
+					strokeWidth: major ? 2 : 1.4,
+					strokeLinecap: "round",
+				}),
+			);
+			if (major) {
+				nums.push(
+					h(
+						"text",
+						{
+							key: "n" + i,
+							x: x,
+							y: 63,
+							textAnchor: "middle",
+							fontSize: 10,
+							fontWeight: 700,
+							fill: "#1E293B",
+							fontFamily: "'Baloo 2','Nunito',sans-serif",
+						},
+						String(i / 2),
+					),
+				);
+			}
+		}
+		return h(
+			"svg",
+			{
+				viewBox: "0 0 150 110",
+				width: 118,
+				height: 86,
+				"aria-hidden": "true",
+				style: { display: "block", overflow: "visible" },
+			},
+			h(
+				"g",
+				{ transform: "rotate(-16 75 55)" },
+				h("rect", {
+					x: 10,
+					y: 34,
+					width: 130,
+					height: 38,
+					rx: 7,
+					fill: "#F6C28B",
+					stroke: "#1E293B",
+					strokeWidth: 3,
+				}),
+				h("line", {
+					x1: 18,
+					y1: 66,
+					x2: 132,
+					y2: 66,
+					stroke: "#FEF3C7",
+					strokeWidth: 3,
+					strokeLinecap: "round",
+					opacity: 0.75,
+				}),
+				ticks,
+				nums,
+			),
+		);
+	}
+
 	function ModeIcon(props) {
 		var mode = props.mode;
 		if (mode.iconVessel) {
@@ -371,7 +452,7 @@
 					{ className: "hero-showcase", "aria-hidden": "true" },
 					h(VesselSVG, { type: "jug", fillPercent: 68, size: 105 }),
 					h(VesselSVG, { type: "glass", fillPercent: 75, size: 82 }),
-					h(Icon, { name: "ruler", size: 58 }),
+					h(HeroRulerSVG, null),
 				),
 			),
 			h(

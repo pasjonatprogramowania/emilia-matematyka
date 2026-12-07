@@ -197,8 +197,66 @@
 	/* ------------------------------------------------------------------ */
 
 	var Speech = (function () {
+		var cachedVoices = [];
+
 		function isSupported() {
 			return typeof window !== "undefined" && "speechSynthesis" in window;
+		}
+
+		function refreshVoices() {
+			if (!isSupported()) return [];
+			try {
+				cachedVoices = window.speechSynthesis.getVoices() || [];
+			} catch (e) {
+				cachedVoices = [];
+			}
+			return cachedVoices;
+		}
+
+		if (isSupported() && window.speechSynthesis.addEventListener) {
+			try {
+				window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+			} catch (e) {
+				/* ignore */
+			}
+		}
+
+		function scorePolishVoice(v) {
+			var lang = (v.lang || "").toLowerCase();
+			if (lang.indexOf("pl") !== 0) return -1;
+			var name = (v.name || "").toLowerCase();
+			var score = 10;
+			if (name.indexOf("google") !== -1) score += 50;
+			if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1)
+				score += 45;
+			if (name.indexOf("online") !== -1) score += 35;
+			if (
+				name.indexOf("zofia") !== -1 ||
+				name.indexOf("agnieszka") !== -1 ||
+				name.indexOf("maja") !== -1 ||
+				name.indexOf("ewa") !== -1 ||
+				name.indexOf("zosia") !== -1 ||
+				name.indexOf("paulina") !== -1
+			) {
+				score += 20;
+			}
+			if (name.indexOf("espeak") !== -1 || name.indexOf("robot") !== -1)
+				score -= 30;
+			return score;
+		}
+
+		function pickBestPolishVoice() {
+			var voices = refreshVoices();
+			var best = null;
+			var bestScore = -1;
+			for (var i = 0; i < voices.length; i += 1) {
+				var sc = scorePolishVoice(voices[i]);
+				if (sc > bestScore) {
+					bestScore = sc;
+					best = voices[i];
+				}
+			}
+			return best;
 		}
 
 		function speak(text) {
@@ -207,17 +265,15 @@
 				window.speechSynthesis.cancel();
 				var u = new SpeechSynthesisUtterance(String(text));
 				u.lang = "pl-PL";
-				u.rate = 0.94;
-				u.pitch = 1.05;
-				var voices = window.speechSynthesis.getVoices() || [];
-				var polish = null;
-				for (var i = 0; i < voices.length; i += 1) {
-					var lang = voices[i].lang || "";
-					if (lang.toLowerCase().indexOf("pl") === 0) {
-						polish = voices[i];
-						break;
-					}
-				}
+				var polish = pickBestPolishVoice();
+				var vName = polish ? (polish.name || "").toLowerCase() : "";
+				var isNeural =
+					vName.indexOf("google") !== -1 ||
+					vName.indexOf("natural") !== -1 ||
+					vName.indexOf("neural") !== -1 ||
+					vName.indexOf("online") !== -1;
+				u.rate = isNeural ? 0.96 : 0.95;
+				u.pitch = isNeural ? 1.0 : 1.02;
 				if (polish) u.voice = polish;
 				window.speechSynthesis.speak(u);
 			} catch (e) {

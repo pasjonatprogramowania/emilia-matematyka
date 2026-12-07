@@ -164,9 +164,8 @@ button {
   margin-bottom: 22px;
   background: var(--bg-card);
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.08), var(--shadow-soft);
 }
 
 .brand-button {
@@ -242,25 +241,24 @@ button {
   min-height: 58px;
   padding: 12px 20px;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.08rem;
   font-weight: 600;
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.14), var(--shadow-soft);
   transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-block:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.14), var(--shadow-lift);
 }
 
 .btn-block:active:not(:disabled) {
-  transform: translateY(3px);
-  border-bottom-width: 3px;
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.14), 0 2px 6px rgba(30, 41, 59, 0.08);
 }
 
 .btn-block:disabled {
@@ -270,48 +268,40 @@ button {
 
 .btn-sky {
   background: var(--sky-accent);
-  border-bottom-color: var(--sky-lip);
   color: #FFFFFF;
 }
 
 .btn-emerald {
   background: var(--emerald-accent);
-  border-bottom-color: var(--emerald-lip);
   color: #FFFFFF;
 }
 
 .btn-amber {
   background: var(--gold-fill);
-  border-bottom-color: var(--gold-lip);
   color: var(--ink);
 }
 
 .btn-coral {
   background: var(--coral-accent);
-  border-bottom-color: var(--coral-lip);
   color: #FFFFFF;
 }
 
 .btn-soft-sky {
   background: var(--bg-sky);
-  border-bottom-color: var(--sky-accent);
 }
 
 .btn-soft-meadow {
   background: var(--bg-meadow);
-  border-bottom-color: var(--emerald-accent);
 }
 
 .btn-soft-amber {
   background: var(--bg-amber);
-  border-bottom-color: var(--amber-accent);
 }
 
 .btn-compact {
   min-height: 48px;
   padding: 8px 14px;
   font-size: 0.98rem;
-  border-bottom-width: 5px;
 }
 
 /* ==========================================================================
@@ -327,9 +317,8 @@ button {
   margin-bottom: 24px;
   background: #FEF08A;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.1), var(--shadow-soft);
 }
 
 .home-hero p {
@@ -367,9 +356,8 @@ button {
 .department-zone {
   padding: 20px;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.08), var(--shadow-soft);
 }
 
 .department-capacity {
@@ -441,21 +429,20 @@ button {
   text-align: left;
   background: #FFFFFF;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: 18px;
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.12), var(--shadow-soft);
   transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 .mode-tile:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.12), var(--shadow-lift);
   background: #FFFDF7;
 }
 
 .mode-tile:active {
-  transform: translateY(3px);
-  border-bottom-width: 3px;
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.12), 0 2px 6px rgba(30, 41, 59, 0.08);
 }
 
 .mode-tile-featured {
@@ -528,9 +515,8 @@ button {
   padding: 20px 22px;
   background: var(--bg-card);
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.08), var(--shadow-soft);
 }
 
 .badges-shelf-head {
@@ -579,10 +565,9 @@ button {
 .stage-panel {
   background: var(--bg-card);
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-lg);
   padding: 20px 24px 24px;
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.08), var(--shadow-soft);
 }
 
 .stage-nav {
@@ -673,22 +658,24 @@ button {
   border-radius: 18px;
   background: var(--bg-amber);
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 5px;
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.14), var(--shadow-soft);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-family: var(--font-display);
   font-weight: 700;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .speak-btn:hover {
   background: #FDE68A;
+  transform: translateY(-2px);
 }
 
 .speak-btn:active {
   transform: translateY(2px);
-  border-bottom-width: 3px;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.14), 0 2px 6px rgba(30, 41, 59, 0.08);
 }
 
 /* Mode 1: Pouring Arena */
@@ -743,21 +730,21 @@ button {
   padding: 12px;
   background: #E0F2FE;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: 18px;
   font-family: var(--font-display);
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.12s ease;
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.14), var(--shadow-soft);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .tool-block:hover:not(:disabled) {
   transform: translateY(-2px);
   background: #BAE6FD;
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.14), var(--shadow-lift);
 }
 
 .tool-block:active:not(:disabled) {
-  transform: translateY(3px);
-  border-bottom-width: 3px;
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.14), 0 2px 6px rgba(30, 41, 59, 0.08);
 }
 
 .tool-block-label {
@@ -911,16 +898,21 @@ button {
   padding: 12px;
   background: #FFFBEB;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: 18px;
   font-family: var(--font-display);
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.12), var(--shadow-soft);
+  transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.12s ease;
 }
 
 .sort-block-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   background: #FEF3C7;
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.12), var(--shadow-lift);
+}
+
+.sort-block-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.12), 0 2px 6px rgba(30, 41, 59, 0.08);
 }
 
 .sort-block-btn.picked {
@@ -972,12 +964,10 @@ button {
 
 .option-btn.selected-correct {
   background: #BBF7D0;
-  border-bottom-color: var(--emerald-lip);
 }
 
 .option-btn.selected-wrong {
   background: #FFE4E6;
-  border-bottom-color: var(--coral-lip);
 }
 
 /* Mode 6: Convert equation box */
@@ -1087,7 +1077,6 @@ button {
 
 .tab-btn.active {
   background: var(--gold-fill);
-  border-bottom-color: var(--gold-lip);
 }
 
 .cheat-grid {
@@ -1169,9 +1158,19 @@ button {
   border-radius: 14px;
   background: #FFFFFF;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 5px;
+  box-shadow: inset 0 -3px 0 rgba(15, 23, 42, 0.12), var(--shadow-soft);
   font-family: var(--font-display);
   font-weight: 700;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.lab-chip:hover {
+  transform: translateY(-1px);
+}
+
+.lab-chip:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.12);
 }
 
 .lab-chip.active {
@@ -1197,9 +1196,8 @@ button {
   text-align: center;
   background: #FFFDF7;
   border: 2.5px solid var(--border-ink);
-  border-bottom-width: 6px;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.08), var(--shadow-soft);
 }
 
 .summary-badge-wrap {
