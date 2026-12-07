@@ -355,6 +355,21 @@
 
 	function MenuView(props) {
 		var progress = props.progress;
+		var _noticeKey = useState(0);
+		var noticeKey = _noticeKey[0];
+		var setNoticeKey = _noticeKey[1];
+
+		var completedCount = Data.MODES.filter(function (m) {
+			return !!progress.completedModes[m.id];
+		}).length;
+		var remaining = Data.MODES.length - completedCount;
+		var remainingLabel =
+			remaining === 1
+				? "1 dział"
+				: remaining >= 2 && remaining <= 4
+				? remaining + " działy"
+				: remaining + " działów";
+
 		var capacityModes = Data.MODES.filter(function (m) {
 			return m.department === "capacity";
 		});
@@ -529,10 +544,19 @@
 							"button",
 							{
 								type: "button",
-								className: "btn-block btn-compact btn-amber",
+								className:
+									"btn-block btn-compact " +
+									(props.allCompleted ? "btn-amber" : "btn-soft-amber"),
 								onClick: function () {
-									SoundFX.playPop();
-									props.onOpenFinale();
+									if (props.allCompleted) {
+										SoundFX.playPop();
+										props.onOpenFinale();
+									} else {
+										SoundFX.playError();
+										setNoticeKey(function (k) {
+											return k + 1;
+										});
+									}
 								},
 							},
 							h(Icon, { name: "star", size: 20 }),
@@ -541,15 +565,43 @@
 						h(
 							"span",
 							{ className: "status-chip tabular" },
-							"Zdobyto " +
-								Object.keys(progress.unlockedBadges).filter(function (k) {
-									return progress.unlockedBadges[k];
-								}).length +
-								" z " +
-								Data.MODES.length,
+							"Ukończono " + completedCount + " z " + Data.MODES.length,
 						),
 					),
 				),
+				noticeKey > 0 && !props.allCompleted
+					? h(
+							"div",
+							{
+								key: "finale-notice-" + noticeKey,
+								role: "status",
+								className:
+									"feedback-bar hint animate__animated animate__headShake animate__faster",
+								style: { marginTop: 0, marginBottom: "14px" },
+							},
+							h(
+								"div",
+								{ className: "feedback-copy" },
+								h(Icon, { name: "star", size: 26 }),
+								h(
+									"div",
+									null,
+									h("span", { className: "feedback-title" }, "Najpierw ukończ wszystkie zadania!"),
+									h(
+										"span",
+										{ className: "feedback-desc" },
+										"Aby odblokować Wielki Finał i Złoty Medal, ukończ jeszcze " +
+											remainingLabel +
+											" (ukończono " +
+											completedCount +
+											" z " +
+											Data.MODES.length +
+											").",
+									),
+								),
+							),
+						)
+					: null,
 				h(
 					"div",
 					{ className: "badges-row" },
